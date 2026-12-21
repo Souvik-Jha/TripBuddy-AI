@@ -1,12 +1,58 @@
+
 import math
 
 
-def trip_cost_tool(travel_cost_per_person: float, room_price_per_night: float,
-                   daily_spend_per_person: float, people: int, nights: int) -> dict:
-    """Compute rooms needed, stay share, food & fun, and total cost per person with exact arithmetic."""
+def calculate_trip_cost(
+    travel_cost_per_person: float,
+    room_price_per_night: float,
+    daily_spend_per_person: float,
+    people: int,
+    nights: int,
+    budget: float | None = None,
+    budget_type: str | None = None,
+) -> dict:
+
+    if people <= 0:
+        raise ValueError("People must be greater than zero")
+
+    if nights <= 0:
+        raise ValueError("Nights must be greater than zero")
+
+    if budget is not None:
+        if budget <= 0:
+            raise ValueError("Budget must be greater than zero")
+
+        if budget_type not in ("total", "per_person"):
+            raise ValueError("budget_type must be total or per_person")
+
     rooms_needed = math.ceil(people / 2)
-    stay_share = round(rooms_needed * room_price_per_night * nights / people, 2)
-    food_and_fun = round(daily_spend_per_person * nights, 2)
-    total = round(travel_cost_per_person + stay_share + food_and_fun, 2)
-    return {"rooms_needed": rooms_needed, "stay_share": stay_share,
-            "food_and_fun": food_and_fun, "total_per_person": total}
+
+    accommodation_total = (
+        rooms_needed * room_price_per_night * nights
+    )
+
+    travel_total = travel_cost_per_person * people
+
+    food_total = daily_spend_per_person * people * nights
+
+    total_cost = accommodation_total + travel_total + food_total
+
+    cost_per_person = round(total_cost / people, 2)
+
+    over_budget = None
+
+    if budget is not None:
+        if budget_type == "total":
+            over_budget = total_cost > budget
+        else:
+            over_budget = cost_per_person > budget
+
+    return {
+        "rooms_needed": rooms_needed,
+        "accommodation_total": accommodation_total,
+        "travel_total": travel_total,
+        "food_total": food_total,
+        "total_cost": total_cost,
+        "cost_per_person": cost_per_person,
+        "over_budget": over_budget,
+    }
