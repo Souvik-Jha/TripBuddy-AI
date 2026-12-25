@@ -17,3 +17,12 @@ def get_data(
     )
     result = db.execute(statement).scalar_one_or_none()
     return result
+
+def get_destination(db: Session,category: str | None = None,):
+    statement = select(Destination)
+    if category:
+        statement = statement.where(
+            func.lower(Destination.category).contains(category.strip().lower())
+        )
+    result = db.execute(statement).scalars().all()
+    return result

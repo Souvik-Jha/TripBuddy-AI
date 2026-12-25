@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from database.database import get_db
-from tools.calculation_tools import estimate_trip_cost
+from services.trip_service import estimate_trip_cost
 from api.schemas import TripCostRequest, TripCostResponse
 
 router = APIRouter(tags=["Trip Calculator"])
