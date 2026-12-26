@@ -13,7 +13,7 @@ try:
             {
                 "role": "user",
                 "content": (
-                    "Show me hill destinations."
+                    "Compare Goa, Manali and Jaipur for 2 people, 4 nights."
                 )
             }
         ]

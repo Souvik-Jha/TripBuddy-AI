@@ -100,5 +100,86 @@ def list_destinations(category: str | None = None) -> dict:
         return {"error": str(exc)}
 
 
+
+@tool
+def compare_destination_cost(
+    destinations: list[str],
+    people: int,
+    nights: int,
+) -> dict:
+    """Compare the cost of a trip for different destinations.
+
+    Use this tool when a user wants to compare trip expenses.
+
+    Args:
+        destinations: List of destination names, such as Goa or Manali.
+        people: Number of travellers.
+        nights: Number of nights.
+    """
+
+    if not destinations or len(destinations)<2:
+        return {"error": f"You need to provide at least 2 destinations to compare."} 
+
+    if people <= 0 or nights <= 0:
+        return {"error": "People and nights must be greater than zero."}
+
+    # Remove whitespace and duplicate destination names.
+    destinations = list(dict.fromkeys(
+        destination.strip()
+        for destination in destinations
+        if destination and destination.strip()
+    ))
+
+    if len(destinations) < 2:
+        return {"error": "Provide at least two distinct destinations."}
+    try:
+        with SessionLocal() as db:
+
+            results = []
+            unavailable = []
+
+            for destination in destinations:
+                try: 
+                    result = estimate_trip_cost(place=destination,
+                        people=people,
+                        nights=nights,
+                        db=db,)
+                    results.append({"destination": destination, **result})
+
+                except LookupError:
+                    unavailable.append(destination)
+            
+            cheapest = min(results, key=lambda x: x["total_cost"])
+            most_expensive = max(results, key=lambda x: x["total_cost"])
+            total_difference = (
+                most_expensive["total_cost"] - cheapest["total_cost"]
+            )
+
+            per_person_difference = (
+                most_expensive["cost_per_person"] - cheapest["cost_per_person"]
+            )
+
+            average_cost = round(
+                sum(x["total_cost"] for x in results) / len(results)
+            )
+
+
+            # Compare results here
+            return {
+            "people": people,
+            "nights": nights,
+            "destinations": results,
+            "cheapest_destination": cheapest["destination"],
+            "most_expensive_destination": most_expensive["destination"],
+            "total_cost_difference": total_difference,
+            "per_person_difference": round(per_person_difference, 2),
+            "average_total_cost": average_cost,
+            "unavailable_destinations": unavailable,
+        }
+
+    except ValueError as exc:
+        return {"error": str(exc)}
+
+
 def build_trip_tools():
-    return [estimate_trip_cost_tool, get_destination_details,list_destinations]
+    return [estimate_trip_cost_tool, get_destination_details,list_destinations,compare_destination_cost]
