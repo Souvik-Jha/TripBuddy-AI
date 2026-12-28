@@ -1,11 +1,10 @@
 
 from typing import Literal
 
-from langchain.tools import tool
-
 from database.database import SessionLocal
 from services.trip_service import estimate_trip_cost
 from database.repository import (get_data,get_destination)
+from langchain.tools import tool
 
 
 @tool
